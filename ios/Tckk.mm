@@ -27,6 +27,51 @@
   resolve([_impl deviceCapabilities]);
 }
 
+- (void)recognizeText:(NSString *)uri
+              resolve:(RCTPromiseResolveBlock)resolve
+               reject:(RCTPromiseRejectBlock)reject
+{
+  [_impl recognizeText:uri
+               resolve:resolve
+                reject:^(NSString *code, NSString *message) {
+                  reject(code, message, nil);
+                }];
+}
+
+- (void)cropImage:(NSString *)uri
+             rect:(JS::NativeTckk::NativeRect &)rect
+          resolve:(RCTPromiseResolveBlock)resolve
+           reject:(RCTPromiseRejectBlock)reject
+{
+  [_impl cropImage:uri
+                 x:rect.x()
+                 y:rect.y()
+             width:rect.width()
+            height:rect.height()
+           resolve:resolve
+            reject:^(NSString *code, NSString *message) {
+              reject(code, message, nil);
+            }];
+}
+
+- (void)clearCaptures:(RCTPromiseResolveBlock)resolve
+               reject:(RCTPromiseRejectBlock)reject
+{
+  [_impl clearCaptures:resolve];
+}
+
+- (void)getCameraPermission:(RCTPromiseResolveBlock)resolve
+                     reject:(RCTPromiseRejectBlock)reject
+{
+  resolve([_impl cameraPermission]);
+}
+
+- (void)requestCameraPermission:(RCTPromiseResolveBlock)resolve
+                         reject:(RCTPromiseRejectBlock)reject
+{
+  [_impl requestCameraPermission:resolve];
+}
+
 - (std::shared_ptr<facebook::react::TurboModule>)getTurboModule:
     (const facebook::react::ObjCTurboModule::InitParams &)params
 {

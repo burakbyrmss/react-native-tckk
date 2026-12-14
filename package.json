@@ -118,7 +118,7 @@
   },
   "codegenConfig": {
     "name": "TckkSpec",
-    "type": "modules",
+    "type": "all",
     "jsSrcsDir": "src/specs",
     "android": {
       "javaPackageName": "com.tckk"
@@ -127,6 +127,9 @@
       "modulesProvider": {
         "Tckk": "Tckk",
         "TckkChip": "TckkChip"
+      },
+      "componentProvider": {
+        "TckkCameraView": "TckkCameraView"
       }
     }
   },
