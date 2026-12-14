@@ -55,6 +55,18 @@
 			</array>
 		</dict>
 	</dict>
+	<key>NFCReaderUsageDescription</key>
+	<string>Reads the chip of your identity card. Nothing is stored or sent anywhere.</string>
+	<!-- Keep in sync with CANDIDATE_APPLICATIONS in src/chip/probe/knownIdentifiers.ts -->
+	<key>com.apple.developer.nfc.readersession.iso7816.select-identifiers</key>
+	<array>
+		<string>A0000002471001</string>
+		<string>A0000002472001</string>
+		<string>E80704007F00070302</string>
+		<string>A000000167455349474E</string>
+		<string>A000000063504B43532D3135</string>
+		<string>E828BD080F</string>
+	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIRequiredDeviceCapabilities</key>

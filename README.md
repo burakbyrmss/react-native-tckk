@@ -2,7 +2,7 @@
 
 Offline React Native SDK for the Turkish electronic national identity card (T.C. Kimlik Kartı, TCKK).
 
-> **Status: early development (M0 — scaffold).** The API below is the only one that exists today. Nothing here is ready for production identity verification.
+> **Status: early development (M2 done, M1 spike ready to run).** The API below is the only one that exists today. Nothing here is ready for production identity verification.
 
 ## Planned scope (V1)
 
@@ -27,6 +27,32 @@ npm install react-native-tckk
 
 ## Usage
 
+### Parse and validate an MRZ
+
+```ts
+import { parseMrz } from 'react-native-tckk';
+
+const mrz = parseMrz([line1, line2, line3]); // three OCR'd lines from the Back Side
+if (mrz.valid) {
+  // every check digit, the ID Number checksum and the issuing state passed
+  console.log(mrz.documentNumber, mrz.birthDate, mrz.expiryDate);
+} else {
+  console.log(mrz.checks); // which check failed
+}
+```
+
+`parseMrz` normalizes OCR noise and corrects look-alike characters (such as `O` and `0`) only in positions that must hold digits or letters. Check digits then decide whether the result is trusted. It throws a `TckkError` with code `MRZ_FORMAT_INVALID` when the lines are not a 3 x 30 TD1 MRZ.
+
+### Validate an ID Number
+
+```ts
+import { validateIdNumber } from 'react-native-tckk';
+
+validateIdNumber('10000000146'); // true: a synthetic number with a valid checksum
+```
+
+### Device capabilities
+
 ```ts
 import { getDeviceCapabilities, isTckkError } from 'react-native-tckk';
 
@@ -35,10 +61,14 @@ try {
     await getDeviceCapabilities();
 } catch (e) {
   if (isTckkError(e)) {
-    console.warn(e.code); // 'UNSUPPORTED_PLATFORM' | 'NATIVE_FAILURE'
+    console.warn(e.code);
   }
 }
 ```
+
+### Experimental: chip probe
+
+`experimental_runChipProbe()` is a research tool for the [chip feasibility spike](docs/spikes/0001-chip-probe.md). It reports which applications and security protocols a card's chip exposes, and reads no personal data. It is not a Chip Read API and will be removed or replaced.
 
 ## Contributing
 
