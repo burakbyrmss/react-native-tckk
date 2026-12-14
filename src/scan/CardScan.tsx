@@ -1,14 +1,10 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import {
-  AppState,
-  Linking,
-  Pressable,
   StyleSheet,
   Text,
   View,
   type LayoutChangeEvent,
   type StyleProp,
-  type TextStyle,
   type ViewStyle,
 } from 'react-native';
 import { CameraView, type CameraViewHandle } from '../camera/CameraView';
@@ -30,17 +26,10 @@ import {
 import { combineCardSides, type IdentityCard } from '../core/card/identityCard';
 import { linesInRegion } from '../core/card/text';
 import { isTckkError, type TckkError } from '../core/errors';
-import {
-  cropImage,
-  getCameraPermission,
-  recognizeText,
-  requestCameraPermission,
-} from '../images/nativeImages';
-import type {
-  CameraPermission,
-  CapturedImage,
-  RecognizedText,
-} from '../images/types';
+import { cropImage, recognizeText } from '../images/nativeImages';
+import type { CapturedImage, RecognizedText } from '../images/types';
+import { PermissionPrompt, ScreenButton, themedText } from '../ui/controls';
+import { useCameraPermission } from '../ui/useCameraPermission';
 import {
   CARD_SCAN_STRINGS,
   type CardScanLocale,
@@ -97,9 +86,6 @@ export function CardScan(props: CardScanProps) {
   };
   const theme = { ...DEFAULT_CARD_SCAN_THEME, ...props.theme };
 
-  const [permission, setPermission] = useState<CameraPermission | 'checking'>(
-    'checking'
-  );
   const [viewSize, setViewSize] = useState<Size | null>(null);
   const [torch, setTorch] = useState(false);
   const [state, dispatch] = useReducer(cardScanReducer, initialCardScanState);
@@ -118,29 +104,7 @@ export function CardScan(props: CardScanProps) {
       latestProps.current.onError?.(error);
     }
   }, []);
-
-  // Ask for the camera, and check again when the user comes back from Settings.
-  useEffect(() => {
-    let mounted = true;
-    const update = (next: CameraPermission) => mounted && setPermission(next);
-    requestCameraPermission()
-      .then(update)
-      .catch((error) => {
-        update('denied');
-        reportError(error);
-      });
-    const subscription = AppState.addEventListener('change', (status) => {
-      if (status === 'active') {
-        getCameraPermission()
-          .then((next) => next === 'granted' && update(next))
-          .catch(reportError);
-      }
-    });
-    return () => {
-      mounted = false;
-      subscription.remove();
-    };
-  }, [reportError]);
+  const { permission, markDenied } = useCameraPermission(reportError);
 
   const onFrameText = useCallback(
     (text: RecognizedText) => {
@@ -246,12 +210,12 @@ export function CardScan(props: CardScanProps) {
   const onCameraError = useCallback(
     (error: TckkError) => {
       if (error.code === 'CAMERA_PERMISSION_DENIED') {
-        setPermission('denied');
+        markDenied();
       } else {
         reportError(error);
       }
     },
-    [reportError]
+    [reportError, markDenied]
   );
 
   const onLayout = (event: LayoutChangeEvent) => {
@@ -259,46 +223,24 @@ export function CardScan(props: CardScanProps) {
     setViewSize({ width, height });
   };
 
-  const font: TextStyle | null = theme.fontFamily
-    ? { fontFamily: theme.fontFamily }
-    : null;
-  const textStyle = [{ color: theme.textColor }, font];
-  const buttonStyle = { backgroundColor: theme.buttonColor };
-  const buttonTextStyle = [
-    styles.buttonText,
-    { color: theme.buttonTextColor },
-    font,
-  ];
+  const textStyle = themedText(theme);
 
   const capturing =
     state.phase === 'capturingFront' || state.phase === 'capturingBack';
   const onBack = state.phase === 'back' || state.phase === 'capturingBack';
-  const cancelButton = (
-    <Pressable
-      accessibilityRole="button"
-      onPress={() => latestProps.current.onCancel()}
-      style={[styles.button, buttonStyle]}
-    >
-      <Text style={buttonTextStyle}>{strings.cancel}</Text>
-    </Pressable>
-  );
+  const cancel = () => latestProps.current.onCancel();
 
   if (permission === 'denied' || permission === 'undetermined') {
     return (
-      <View style={[styles.root, styles.centered, props.style]}>
-        <Text style={[styles.title, textStyle]}>{strings.permissionTitle}</Text>
-        <Text style={[styles.body, textStyle]}>{strings.permissionBody}</Text>
-        <View style={styles.row}>
-          {cancelButton}
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => Linking.openSettings()}
-            style={[styles.button, buttonStyle]}
-          >
-            <Text style={buttonTextStyle}>{strings.openSettings}</Text>
-          </Pressable>
-        </View>
-      </View>
+      <PermissionPrompt
+        title={strings.permissionTitle}
+        body={strings.permissionBody}
+        cancelLabel={strings.cancel}
+        settingsLabel={strings.openSettings}
+        onCancel={cancel}
+        theme={theme}
+        style={props.style}
+      />
     );
   }
 
@@ -328,7 +270,7 @@ export function CardScan(props: CardScanProps) {
         />
       ) : null}
       <View style={styles.top}>
-        {cancelButton}
+        <ScreenButton label={strings.cancel} onPress={cancel} theme={theme} />
         <Text style={[styles.step, textStyle]}>
           {onBack ? strings.backStep : strings.frontStep}
         </Text>
@@ -341,14 +283,12 @@ export function CardScan(props: CardScanProps) {
               ? strings.backHint
               : strings.frontHint}
         </Text>
-        <Pressable
-          accessibilityRole="switch"
-          accessibilityState={{ checked: torch }}
+        <ScreenButton
+          label={strings.torch}
+          checked={torch}
           onPress={() => setTorch((on) => !on)}
-          style={[styles.button, buttonStyle]}
-        >
-          <Text style={buttonTextStyle}>{strings.torch}</Text>
-        </Pressable>
+          theme={theme}
+        />
       </View>
     </View>
   );
@@ -403,7 +343,6 @@ const styles = StyleSheet.create({
   leftOf: { left: 0 },
   rightOf: { right: 0 },
   frame: { position: 'absolute', borderWidth: 3 },
-  centered: { justifyContent: 'center', alignItems: 'center', padding: 24 },
   top: {
     position: 'absolute',
     top: 48,
@@ -421,10 +360,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 16,
   },
-  row: { flexDirection: 'row', gap: 12, marginTop: 24 },
-  title: { fontSize: 20, fontWeight: '600', textAlign: 'center' },
   step: { fontSize: 15, fontWeight: '600' },
   body: { fontSize: 16, textAlign: 'center', marginTop: 8 },
-  button: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: 20 },
-  buttonText: { fontSize: 15, fontWeight: '600' },
 });

@@ -9,14 +9,17 @@ import {
 import type { NativeSyntheticEvent, ViewProps } from 'react-native';
 import { TckkError, type TckkErrorCode } from '../core/errors';
 import {
+  toFaceDetection,
   toRecognizedText,
   type CapturedImage,
+  type FaceDetection,
   type RecognizedText,
 } from '../images/types';
 import NativeCameraView, {
   Commands,
   type CameraErrorEvent,
   type CapturedEvent,
+  type FacesDetectedEvent,
   type TextRecognizedEvent,
 } from '../specs/TckkCameraViewNativeComponent';
 
@@ -30,6 +33,11 @@ export type CameraViewProps = ViewProps & {
    * text recognition off.
    */
   onFrameText?: (text: RecognizedText) => void;
+  /**
+   * Called with the faces in live frames, a few times a second. Ignored when `onFrameText`
+   * is set; leaving both out turns live analysis off.
+   */
+  onFrameFaces?: (faces: FaceDetection) => void;
   /** The camera could not start or stopped working. */
   onError?: (error: TckkError) => void;
 };
@@ -57,7 +65,7 @@ const KNOWN_CODES: ReadonlySet<string> = new Set<TckkErrorCode>([
  */
 export const CameraView = forwardRef<CameraViewHandle, CameraViewProps>(
   function TckkCameraView(
-    { onFrameText, onError, active, facing, torch, ...viewProps },
+    { onFrameText, onFrameFaces, onError, active, facing, torch, ...viewProps },
     ref
   ) {
     const nativeRef = useRef<ComponentRef<typeof NativeCameraView>>(null);
@@ -136,6 +144,17 @@ export const CameraView = forwardRef<CameraViewHandle, CameraViewProps>(
       [onFrameText]
     );
 
+    const handleFaces = useCallback(
+      (event: NativeSyntheticEvent<FacesDetectedEvent>) => {
+        const { imageWidth, imageHeight, faces, primaryLuma } =
+          event.nativeEvent;
+        onFrameFaces?.(
+          toFaceDetection(imageWidth, imageHeight, faces, primaryLuma)
+        );
+      },
+      [onFrameFaces]
+    );
+
     return (
       <NativeCameraView
         {...viewProps}
@@ -143,8 +162,9 @@ export const CameraView = forwardRef<CameraViewHandle, CameraViewProps>(
         active={active ?? true}
         facing={facing ?? 'back'}
         torch={torch ?? false}
-        textRecognition={onFrameText !== undefined}
+        analyzer={onFrameText ? 'text' : onFrameFaces ? 'faces' : 'none'}
         onTextRecognized={handleText}
+        onFacesDetected={handleFaces}
         onCaptured={handleCaptured}
         onCameraError={handleError}
       />

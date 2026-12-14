@@ -64,3 +64,28 @@ export type {
   RecognizedText,
   CameraPermission,
 } from './images/types';
+
+// Selfie
+export {
+  SelfieCapture,
+  type SelfieCaptureProps,
+  type SelfieResult,
+} from './selfie/SelfieCapture';
+export {
+  SELFIE_STRINGS,
+  type SelfieStrings,
+  type SelfieLocale,
+} from './selfie/strings';
+export { checkSelfieImage } from './selfie/checkSelfieImage';
+export {
+  checkSelfieQuality,
+  DEFAULT_SELFIE_THRESHOLDS,
+  type SelfieQuality,
+  type SelfieQualityThresholds,
+  type QualityIssue,
+  type DetectedFace,
+  type DetectedFaces,
+} from './core/selfie/qualityCheck';
+export { detectFaces } from './images/nativeImages';
+export type { FaceDetection } from './images/types';
+export { DEFAULT_CAPTURE_THEME, type CaptureTheme } from './ui/theme';

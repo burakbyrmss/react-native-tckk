@@ -39,6 +39,9 @@ using namespace facebook::react;
     _camera.onTextRecognized = ^(NSDictionary<NSString *, id> *event) {
       [weakSelf emitTextRecognized:event];
     };
+    _camera.onFacesDetected = ^(NSDictionary<NSString *, id> *event) {
+      [weakSelf emitFacesDetected:event];
+    };
     _camera.onCaptured = ^(NSDictionary<NSString *, id> *event) {
       [weakSelf emitCaptured:event];
     };
@@ -55,7 +58,17 @@ using namespace facebook::react;
   const auto &newProps = *std::static_pointer_cast<TckkCameraViewProps const>(props);
   _camera.active = newProps.active;
   _camera.facingFront = newProps.facing == TckkCameraViewFacing::Front;
-  _camera.textRecognition = newProps.textRecognition;
+  switch (newProps.analyzer) {
+    case TckkCameraViewAnalyzer::Text:
+      _camera.analyzer = @"text";
+      break;
+    case TckkCameraViewAnalyzer::Faces:
+      _camera.analyzer = @"faces";
+      break;
+    case TckkCameraViewAnalyzer::None:
+      _camera.analyzer = @"none";
+      break;
+  }
   _camera.torch = newProps.torch;
   [super updateProps:props oldProps:oldProps];
 }
@@ -102,6 +115,33 @@ static std::string toStdString(id value)
     });
   }
   emitter->onTextRecognized(payload);
+}
+
+- (void)emitFacesDetected:(NSDictionary<NSString *, id> *)event
+{
+  auto emitter = [self emitter];
+  if (!emitter) {
+    return;
+  }
+  TckkCameraViewEventEmitter::OnFacesDetected payload;
+  payload.imageWidth = [event[@"imageWidth"] intValue];
+  payload.imageHeight = [event[@"imageHeight"] intValue];
+  for (NSDictionary<NSString *, id> *face in event[@"faces"]) {
+    payload.faces.push_back({
+        [face[@"x"] doubleValue],
+        [face[@"y"] doubleValue],
+        [face[@"width"] doubleValue],
+        [face[@"height"] doubleValue],
+        [face[@"yaw"] doubleValue],
+        [face[@"pitch"] doubleValue],
+        [face[@"roll"] doubleValue],
+        [face[@"captureQuality"] doubleValue],
+    });
+  }
+  for (NSNumber *value in event[@"primaryLuma"]) {
+    payload.primaryLuma.push_back([value intValue]);
+  }
+  emitter->onFacesDetected(payload);
 }
 
 - (void)emitCaptured:(NSDictionary<NSString *, id> *)event

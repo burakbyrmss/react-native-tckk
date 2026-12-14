@@ -2,7 +2,7 @@
 
 Offline React Native SDK for the Turkish electronic national identity card (T.C. Kimlik Kartı, TCKK).
 
-> **Status: early development (M2 done; M3 Card Scan built, awaiting real-card calibration; M1 spike ready to run).** The API below is the only one that exists today. Nothing here is ready for production identity verification.
+> **Status: early development (M2 and M3 done; M5 Selfie built, awaiting calibration; M4 Chip Read waiting on the legal review).** The API below is the only one that exists today. Nothing here is ready for production identity verification.
 
 ## Planned scope (V1)
 
@@ -73,6 +73,25 @@ await clearCaptures(); // delete every image the SDK saved, once you are done wi
 - `card.diacriticsUnreliable` is true when names may be missing Turkish characters, for example when Apple Vision cannot read Turkish on the device.
 - Change the text with `strings` and the look with `theme`. The screen is portrait-only.
 - Have your own camera? Use `readFrontSide(uri)`, `readBackSide(uri)` or `recognizeText(uri)` on a photo, or build your own screen on `CameraView`.
+
+### Selfie
+
+A full-screen capture with the front camera. The photo is taken automatically once the face passes the Quality Check (one face, centered, close enough, looking straight, enough light, sharp). No face matching and no liveness.
+
+```tsx
+import { SelfieCapture } from 'react-native-tckk';
+
+<SelfieCapture
+  onComplete={({ image, quality }) => {
+    image.uri; // file:// URI in the SDK's capture folder
+    quality.brightness; // 0 to 1
+  }}
+  onCancel={() => {}}
+  thresholds={{ maxHeadAngle: 10 }} // optional, see DEFAULT_SELFIE_THRESHOLDS
+/>;
+```
+
+The rules run in TypeScript, so they are the same on Android and iOS. To check a photo taken by your own camera, use `checkSelfieImage(uri)`.
 
 ### Parse and validate an MRZ
 
