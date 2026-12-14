@@ -26,6 +26,7 @@ export type FrontSide = {
   diacriticsUnreliable: boolean;
 };
 
+/** Options for `parseFrontSide`. */
 export type ParseFrontSideOptions = {
   /** See `FrontSide.diacriticsUnreliable`. */
   diacriticsUnreliable?: boolean;

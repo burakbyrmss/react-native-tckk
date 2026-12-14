@@ -15,6 +15,7 @@ export type ChipProbeReport = {
   aborted: TckkErrorCode | null;
 };
 
+/** How the operating system connected to the Chip. */
 export type ChipSessionInfo = {
   /** How the OS exposed the card, e.g. `IsoDep`, `iso7816` or `miFare`. */
   interface: string;
@@ -26,6 +27,7 @@ export type ChipSessionInfo = {
   initialSelectedAid: string | null;
 };
 
+/** One command the chip probe sent, and how the chip answered. */
 export type ChipProbeStep = {
   name: string;
   /** The command sent, in hex. Commands carry no personal data. */
@@ -36,6 +38,7 @@ export type ChipProbeStep = {
   responseLength: number;
 };
 
+/** What the chip probe learned about the Chip's file structure and security protocols. */
 export type ChipProbeFindings = {
   masterFileSelectable: boolean;
   /** Applications listed in EF.DIR, or null if EF.DIR could not be read. */
@@ -59,6 +62,7 @@ export type ChipProbeFindings = {
   } | null;
 };
 
+/** A SecurityInfo entry from EF.CardAccess: a protocol the Chip supports. */
 export type ChipSecurityInfo = {
   oid: string;
   name: string | null;

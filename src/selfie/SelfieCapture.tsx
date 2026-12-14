@@ -31,6 +31,7 @@ import {
   type SelfieStrings,
 } from './strings';
 
+/** What `SelfieCapture` returns. */
 export type SelfieResult = {
   /** The Selfie: an upright photo in the SDK's capture folder (see `clearCaptures()`). */
   image: CapturedImage;
@@ -38,8 +39,11 @@ export type SelfieResult = {
   quality: SelfieQuality;
 };
 
+/** Props of `SelfieCapture`. */
 export type SelfieCaptureProps = {
+  /** A photo passed the Quality Check. */
   onComplete: (result: SelfieResult) => void;
+  /** The user tapped Cancel. */
   onCancel: () => void;
   /** The camera cannot be used. Permission refusals are shown on screen instead. */
   onError?: (error: TckkError) => void;

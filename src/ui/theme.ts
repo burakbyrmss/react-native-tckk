@@ -13,6 +13,7 @@ export type CaptureTheme = {
   fontFamily?: string;
 };
 
+/** The theme `CardScan` and `SelfieCapture` use for anything the `theme` prop leaves out. */
 export const DEFAULT_CAPTURE_THEME: CaptureTheme = {
   frameColor: '#FFFFFF',
   activeColor: '#2ECC71',

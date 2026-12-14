@@ -1,6 +1,7 @@
 /** A rectangle in normalized coordinates (0 to 1) of an image or view, origin top-left. */
 export type Rect = { x: number; y: number; width: number; height: number };
 
+/** A width and height, in points or pixels depending on context. */
 export type Size = { width: number; height: number };
 
 /** ID-1 card format (ISO/IEC 7810): 85.60 mm by 53.98 mm. */

@@ -136,6 +136,14 @@ try {
 
 `experimental_runChipProbe()` is a research tool for the [chip feasibility spike](docs/spikes/0001-chip-probe.md). It reports which applications and security protocols a card's chip exposes, and reads no personal data. It is not a Chip Read API and will be removed or replaced.
 
+## Privacy
+
+The SDK has no backend, makes no network calls of its own and logs nothing. Photos are written only to its capture folder: call `clearCaptures()` when you are done with them. On Android, Google ML Kit sends diagnostics (not images or text) to Google. Read [docs/privacy.md](docs/privacy.md) before shipping: it covers what the SDK handles, where it is stored and what your app has to disclose.
+
+## API reference
+
+Every export is documented in [docs/api](docs/api/README.md), generated from the source with `yarn docs`.
+
 ## Contributing
 
 - [Development workflow](CONTRIBUTING.md#development-workflow)

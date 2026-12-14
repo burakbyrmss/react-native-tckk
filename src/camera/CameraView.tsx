@@ -23,6 +23,7 @@ import NativeCameraView, {
   type TextRecognizedEvent,
 } from '../specs/TckkCameraViewNativeComponent';
 
+/** Props of `CameraView`. */
 export type CameraViewProps = ViewProps & {
   /** Runs the camera while true. Defaults to true. */
   active?: boolean;
@@ -42,6 +43,7 @@ export type CameraViewProps = ViewProps & {
   onError?: (error: TckkError) => void;
 };
 
+/** Methods of a `CameraView` ref. */
 export type CameraViewHandle = {
   /** Takes an upright still photo with the same field of view as the preview. */
   capture(): Promise<CapturedImage>;

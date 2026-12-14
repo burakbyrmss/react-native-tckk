@@ -2,6 +2,7 @@ import { openChipSession } from '../nativeChipSession';
 import { runChipProbe } from './runChipProbe';
 import type { ChipProbeReport } from './types';
 
+/** Options for `experimental_runChipProbe`. */
 export type ChipProbeOptions = {
   /** iOS NFC sheet text. */
   alertMessage?: string;
