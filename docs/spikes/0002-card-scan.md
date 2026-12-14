@@ -28,14 +28,14 @@ are checked once, on the device matrix, without sharing any personal data.
 | C-5 | The Card Portrait lies inside `CARD_PORTRAIT_REGION` (left third of the card). Check that the cropped portrait shows the whole face and little else. | `src/core/card/geometry.ts` | iOS: yes, crops look good |
 | C-6 | MRZ names write Ü as U (not UE), so names compare equal after folding. Check that a correct scan has no `surname` / `givenNames` Consistency Flags. | `src/core/card/identityCard.ts` | iOS: yes, no flags |
 | C-7 | iOS: Apple Vision reads Turkish on the test phone (`diacriticsUnreliable` is false). | `ios/TckkTextRecognizer.swift` | **Yes**: `diacriticsUnreliable` false on iPhone 13 |
-| C-8 | Android: ML Kit reads Ç, Ğ, İ, Ö, Ş, Ü in names correctly. | `android/.../TckkTextRecognition.kt` | — |
+| C-8 | Android: ML Kit reads Ç, Ğ, İ, Ö, Ş, Ü in names correctly. | `android/.../TckkTextRecognition.kt` | **Yes**: all fields read, no name Consistency Flags |
 
 ## Targets (from the plan)
 
 | Target | Result |
 | --- | --- |
-| Whole Card Scan (both sides) in under 10 s; MRZ read within 3 s of showing the back | iOS: 15.0 s for the whole scan, including turning the card over; per-side timing not measured yet |
-| At least 95% of front-side fields read correctly over all runs | iOS: 8/8 on the first run |
+| Whole Card Scan (both sides) in under 10 s; MRZ read within 3 s of showing the back | iOS 15.0 s, Android 16.9 s for the whole scan, including turning the card over; per-side timing not measured yet |
+| At least 95% of front-side fields read correctly over all runs | iOS 8/8, Android 8/8 on the first runs |
 | No accepted MRZ that fails a check digit (guaranteed by `findValidMrz`; confirm no wrong values) | — |
 | Works in airplane mode | — |
 

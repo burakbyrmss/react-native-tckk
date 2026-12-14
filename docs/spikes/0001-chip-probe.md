@@ -57,7 +57,7 @@ Run it **3 times per phone** and keep all reports.
 | 5 | Chip Portrait encoding (JPEG / JPEG2000) | Phase 2 | — |
 | 6 | Offline Passive Authentication is possible (CSCA available) | Desk research + phase 2 (EF.SOD) | — |
 | 7 | Chip / Active Authentication support | `cardAccess` (CA info), EF.DG14/15 in phase 2 | — |
-| 8 | Extended-length APDUs, transceive limits | `session.extendedLengthSupported`, `maxTransceiveLength` (Android) | iOS does not report these. Needs an Android report. |
+| 8 | Extended-length APDUs, transceive limits | `session.extendedLengthSupported`, `maxTransceiveLength` (Android) | **Extended length supported**; max transceive 65279 bytes (Android). iOS does not report these. |
 | 9 | Behaviour differs across card batches | Compare reports from different cards, if available | — |
 | 10 | Other applications (eSign, PKI) exist and stay out of scope | `efDirApplications`, `applications` | No EF.DIR, and none of the other candidate AIDs select. Other applications, if any, are not discoverable this way. |
 | 11 | iOS accepts the AIDs | iOS report `session.initialSelectedAid` | **Yes.** The session opened on `A0000002471001`. |
@@ -65,7 +65,7 @@ Run it **3 times per phone** and keep all reports.
 
 ## Phase 1 results
 
-One iPhone 13 run on a real Identity Card, 2026-12-14. Still wanted: an Android run (assumption 8) and repeat runs.
+One iPhone 13 run and one Android run on the same real Identity Card, 2026-12-14; both gave the same status words. Still wanted: repeat runs, and a second card if one is available (assumption 9).
 
 - The card answers as an ICAO 9303 eMRTD (passport-style LDS1 application), not as a BSI TR-03110 eID.
 - Everything points to BAC rather than PACE, but that is still an inference until phase 2.
