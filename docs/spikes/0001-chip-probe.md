@@ -33,9 +33,12 @@ Gate: [ADR 0004](../adr/0004-chip-read-gated-on-feasibility-and-legal-review.md)
 
 The example app's **Chip probe** section runs it. Tap **Run chip probe**, hold the card flat against the back of the phone until the report appears, then **Share report**.
 
-- **Android:** `yarn example android` on a phone with NFC switched on.
-- **iOS:** open `example/ios/TckkExample.xcworkspace` in Xcode, select your signing team, and run on an iPhone 7 or newer. The NFC Tag Reading capability is likely unavailable to free Apple accounts, so you may need a paid Apple Developer Program membership.
-- On iOS a card only shows up if it answers one of the AIDs above. If the iPhone never detects the card while Android does, that is itself a finding: the Chip has none of these applications. In that case, add any AIDs that Android finds in `EF.DIR` to `Info.plist` and to `src/chip/probe/knownIdentifiers.ts`.
+The example is an Expo app; install it as a development build. No Mac or local Android SDK is needed: EAS builds both in the cloud (see [CONTRIBUTING](../../CONTRIBUTING.md#building-the-example-with-eas)).
+
+- **Android:** `eas build --profile development --platform android`, install the APK, switch NFC on.
+- **iOS (iPhone 7 or newer):** `eas build --profile development --platform ios`. The NFC Tag Reading capability needs a paid Apple Developer Program membership, and the iPhone must be registered with `eas device:create` first.
+- Then start the bundler with `yarn example start` and open the app on the phone.
+- On iOS a card only shows up if it answers one of the AIDs above. If the iPhone never detects the card while Android does, that is itself a finding: the Chip has none of these applications. In that case add any AIDs that Android finds in `EF.DIR` to `CANDIDATE_APPLICATIONS` in `src/chip/probe/knownIdentifiers.ts` and to `DEFAULT_AIDS` in `plugin/withTckk.js` (or pass them to the plugin as `additionalAids`), then rebuild.
 
 Run it **3 times per phone** and keep all reports.
 

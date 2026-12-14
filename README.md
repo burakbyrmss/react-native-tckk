@@ -25,6 +25,26 @@ See [GLOSSARY.md](GLOSSARY.md) for the domain language and [docs/adr](docs/adr) 
 npm install react-native-tckk
 ```
 
+### Expo
+
+Add the config plugin to `app.json` and use a [development build](https://docs.expo.dev/develop/development-builds/introduction/) (the SDK has native code, so it does not run in Expo Go):
+
+```json
+{
+  "expo": {
+    "plugins": [
+      ["react-native-tckk", { "nfcUsageDescription": "Reads the chip of your identity card." }]
+    ]
+  }
+}
+```
+
+The plugin sets up NFC on iOS (usage text, Tag Reading entitlement, application identifiers). Android needs no configuration.
+
+### Bare React Native (iOS)
+
+Add `NFCReaderUsageDescription` and `com.apple.developer.nfc.readersession.iso7816.select-identifiers` to `Info.plist`, and the NFC Tag Reading capability to your target. [plugin/withTckk.js](plugin/withTckk.js) lists the identifiers.
+
 ## Usage
 
 ### Parse and validate an MRZ
