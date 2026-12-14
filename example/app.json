@@ -21,6 +21,12 @@
     },
     "plugins": [
       "../app.plugin.js"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "7ec66f82-ce1b-4265-881f-ba4005c14c3f"
+      }
+    },
+    "owner": "zercek23"
   }
 }
