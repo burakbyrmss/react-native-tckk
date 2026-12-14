@@ -154,11 +154,12 @@ jobs:
         run: |
           yarn example expo prebuild --platform ios
 
-      - name: Check the config plugin's NFC settings in the iOS project
+      - name: Check the config plugin's camera and NFC settings in the iOS project
         if: env.turbo_cache_hit != 1
         run: |
           PLIST=example/ios/TckkExample/Info.plist
           ENTITLEMENTS=example/ios/TckkExample/TckkExample.entitlements
+          /usr/libexec/PlistBuddy -c "Print :NSCameraUsageDescription" "$PLIST"
           /usr/libexec/PlistBuddy -c "Print :NFCReaderUsageDescription" "$PLIST"
           /usr/libexec/PlistBuddy -c "Print :com.apple.developer.nfc.readersession.iso7816.select-identifiers" "$PLIST" | grep A0000002471001
           /usr/libexec/PlistBuddy -c "Print :com.apple.developer.nfc.readersession.formats" "$ENTITLEMENTS" | grep TAG

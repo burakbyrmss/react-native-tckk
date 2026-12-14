@@ -2,9 +2,9 @@
 /**
  * Expo config plugin for react-native-tckk.
  *
- * iOS: adds the NFC usage text, the Tag Reading entitlement and the AIDs the Chip may
- * answer (iOS only reports ISO 7816 cards that answer one of them).
- * Android: nothing to do; the library manifest already declares NFC.
+ * iOS: adds the camera and NFC usage texts, the Tag Reading entitlement and the AIDs the Chip
+ * may answer (iOS only reports ISO 7816 cards that answer one of them).
+ * Android: nothing to do; the library manifest already declares the camera and NFC.
  *
  * It only edits the static `ios.infoPlist` and `ios.entitlements` config, so the library
  * does not depend on `expo`.
@@ -22,6 +22,9 @@ const DEFAULT_AIDS = [
 
 const DEFAULT_NFC_USAGE =
   'Reads the chip of your identity card. Nothing is stored or sent anywhere.';
+
+const DEFAULT_CAMERA_USAGE =
+  'Scans your identity card. Images stay on this device.';
 
 const SELECT_IDENTIFIERS =
   'com.apple.developer.nfc.readersession.iso7816.select-identifiers';
@@ -66,6 +69,10 @@ function withTckk(config, options = {}) {
       ...ios,
       infoPlist: {
         ...infoPlist,
+        NSCameraUsageDescription:
+          options.cameraUsageDescription ??
+          infoPlist.NSCameraUsageDescription ??
+          DEFAULT_CAMERA_USAGE,
         NFCReaderUsageDescription:
           options.nfcUsageDescription ??
           infoPlist.NFCReaderUsageDescription ??

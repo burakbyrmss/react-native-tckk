@@ -17,3 +17,50 @@ export type {
   ChipSecurityInfo,
   ChipSessionInfo,
 } from './chip/probe/types';
+
+// Card Scan
+export {
+  CardScan,
+  type CardScanProps,
+  type CardScanResult,
+  type CardScanImages,
+} from './scan/CardScan';
+export {
+  CARD_SCAN_STRINGS,
+  type CardScanStrings,
+  type CardScanLocale,
+} from './scan/strings';
+export { DEFAULT_CARD_SCAN_THEME, type CardScanTheme } from './scan/theme';
+export {
+  CameraView,
+  type CameraViewProps,
+  type CameraViewHandle,
+} from './camera/CameraView';
+export type {
+  IdentityCard,
+  ConsistencyFlag,
+  ConsistencyField,
+} from './core/card/identityCard';
+export {
+  parseFrontSide,
+  type FrontSide,
+  type ParseFrontSideOptions,
+} from './core/card/frontSide';
+export { findValidMrz } from './core/card/findMrz';
+export type { TextLine } from './core/card/text';
+export type { Rect, Size } from './core/card/geometry';
+
+// Images
+export {
+  recognizeText,
+  cropImage,
+  clearCaptures,
+  getCameraPermission,
+  requestCameraPermission,
+} from './images/nativeImages';
+export { readFrontSide, readBackSide } from './images/readCardImage';
+export type {
+  CapturedImage,
+  RecognizedText,
+  CameraPermission,
+} from './images/types';
