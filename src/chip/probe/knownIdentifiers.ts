@@ -2,8 +2,8 @@
  * Identifiers the probe tries or recognizes. They are HYPOTHESES from other eID and travel
  * document standards: the Identity Card is not assumed to implement any of them (docs/adr/0004).
  *
- * Keep CANDIDATE_APPLICATIONS in sync with the iOS select-identifiers list in
- * example/ios/TckkExample/Info.plist: iOS only reports cards that answer one of those AIDs.
+ * Keep CANDIDATE_APPLICATIONS in sync with DEFAULT_AIDS in plugin/withTckk.js (a test checks):
+ * iOS only reports cards that answer one of the AIDs the app declares.
  */
 export const ICAO_LDS1_AID = 'A0000002471001';
 

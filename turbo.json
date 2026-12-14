@@ -1,10 +1,17 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "globalDependencies": [".nvmrc", ".yarnrc.yml"],
-  "globalEnv": ["NODE_ENV"],
+  "globalDependencies": [
+    ".nvmrc",
+    ".yarnrc.yml"
+  ],
+  "globalEnv": [
+    "NODE_ENV"
+  ],
   "tasks": {
     "build:android": {
-      "env": ["ANDROID_HOME"],
+      "env": [
+        "ANDROID_HOME"
+      ],
       "inputs": [
         "package.json",
         "react-native.config.js",
@@ -14,6 +21,9 @@
         "cpp",
         "src/**",
         "example/package.json",
+        "example/app.json",
+        "plugin/**",
+        "app.plugin.js",
         "example/android",
         "!example/android/.gradle",
         "!example/android/build",
@@ -35,6 +45,9 @@
         "cpp",
         "src/**",
         "example/package.json",
+        "example/app.json",
+        "plugin/**",
+        "app.plugin.js",
         "example/ios",
         "!example/ios/build",
         "!example/ios/Pods"
