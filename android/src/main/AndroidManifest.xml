@@ -1,2 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.NFC" />
+  <!-- NFC is optional: apps can still install on devices without it. -->
+  <uses-feature android:name="android.hardware.nfc" android:required="false" />
 </manifest>

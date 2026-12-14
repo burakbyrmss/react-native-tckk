@@ -24,6 +24,11 @@ export default defineConfig([
     },
   },
   {
-    ignores: ['node_modules/', 'lib/', 'example/dist/'],
+    // Chip code works on bytes: bitwise operators are the clearest notation there.
+    files: ['src/chip/**'],
+    rules: { 'no-bitwise': 'off' },
+  },
+  {
+    ignores: ['node_modules/', 'lib/', 'example/dist/', 'coverage/'],
   },
 ]);

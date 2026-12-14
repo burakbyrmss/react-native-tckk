@@ -8,23 +8,23 @@ import com.facebook.react.module.model.ReactModuleInfoProvider
 
 class TckkPackage : BaseReactPackage() {
   override fun getModule(name: String, reactContext: ReactApplicationContext): NativeModule? {
-    return if (name == TckkModule.NAME) {
-      TckkModule(reactContext)
-    } else {
-      null
+    return when (name) {
+      TckkModule.NAME -> TckkModule(reactContext)
+      TckkChipModule.NAME -> TckkChipModule(reactContext)
+      else -> null
     }
   }
 
   override fun getReactModuleInfoProvider() = ReactModuleInfoProvider {
-    mapOf(
-      TckkModule.NAME to ReactModuleInfo(
-        name = TckkModule.NAME,
-        className = TckkModule.NAME,
+    listOf(TckkModule.NAME, TckkChipModule.NAME).associateWith { name ->
+      ReactModuleInfo(
+        name = name,
+        className = name,
         canOverrideExistingModule = false,
         needsEagerInit = false,
         isCxxModule = false,
         isTurboModule = true
       )
-    )
+    }
   }
 }
