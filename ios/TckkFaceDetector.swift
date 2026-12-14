@@ -25,10 +25,16 @@ enum TckkFaceDetector {
     let quality = VNDetectFaceCaptureQualityRequest()
     quality.inputFaceObservations = observations
     try? handler.perform([quality])
-    let scores = (quality.results ?? []).map { $0.faceCaptureQuality?.doubleValue ?? -1 }
+    // faceCaptureQuality is a Float? in Swift; -1 means "no score".
+    let scores: [Double] = (quality.results ?? []).map { observation -> Double in
+      guard let score = observation.faceCaptureQuality else { return -1 }
+      return Double(score)
+    }
 
-    let degrees = { (value: NSNumber?) in (value?.doubleValue ?? 0) * 180 / .pi }
-    let faces: [[String: Any]] = observations.enumerated().map { index, face in
+    func degrees(_ radians: NSNumber?) -> Double {
+      (radians?.doubleValue ?? 0) * 180 / Double.pi
+    }
+    let faces: [[String: Any]] = observations.enumerated().map { (index, face) -> [String: Any] in
       let box = face.boundingBox
       return [
         "x": Double(box.minX),
@@ -38,10 +44,11 @@ enum TckkFaceDetector {
         "yaw": degrees(face.yaw),
         "pitch": degrees(face.pitch),
         "roll": degrees(face.roll),
-        "captureQuality": index < scores.count ? scores[index] : -1,
+        "captureQuality": index < scores.count ? scores[index] : -1.0,
       ]
     }
-    let largest = observations.max { $0.boundingBox.width * $0.boundingBox.height < $1.boundingBox.width * $1.boundingBox.height }
+    let area = { (face: VNFaceObservation) -> CGFloat in face.boundingBox.width * face.boundingBox.height }
+    let largest = observations.max { area($0) < area($1) }
     return Detection(faces: faces, largest: largest?.boundingBox)
   }
 
