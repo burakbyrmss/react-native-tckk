@@ -21,21 +21,21 @@ are checked once, on the device matrix, without sharing any personal data.
 
 | # | Assumption | Where it lives | Result |
 | --- | --- | --- | --- |
-| C-1 | Each value is printed below its label, left-aligned with it. | `src/core/card/frontSide.ts` | — |
-| C-2 | Labels read as `Soyadı / Surname`, `Adı / Given Name(s)`, `Doğum Tarihi / Date of Birth`, `Cinsiyeti / Gender`, `Seri No / Document No`, `Uyruğu / Nationality`, `Son Geçerlilik / Valid Until`, `T.C. Kimlik No / TR Identity No`. | `LABELS` in `frontSide.ts` | — |
-| C-3 | Sex is printed as `K/F` or `E/M`; dates as `DD.MM.YYYY`. | `frontSide.ts` | — |
-| C-4 | The Document Number has the shape letter, 2 digits, letter, 5 digits. | `DOCUMENT_NUMBER_SHAPE` | — |
-| C-5 | The Card Portrait lies inside `CARD_PORTRAIT_REGION` (left third of the card). Check that the cropped portrait shows the whole face and little else. | `src/core/card/geometry.ts` | — |
-| C-6 | MRZ names write Ü as U (not UE), so names compare equal after folding. Check that a correct scan has no `surname` / `givenNames` Consistency Flags. | `src/core/card/identityCard.ts` | — |
-| C-7 | iOS: Apple Vision reads Turkish on the test phone (`diacriticsUnreliable` is false). | `ios/TckkTextRecognizer.swift` | — |
+| C-1 | Each value is printed below its label, left-aligned with it. | `src/core/card/frontSide.ts` | iOS: yes (all fields read) |
+| C-2 | Labels read as `Soyadı / Surname`, `Adı / Given Name(s)`, `Doğum Tarihi / Date of Birth`, `Cinsiyeti / Gender`, `Seri No / Document No`, `Uyruğu / Nationality`, `Son Geçerlilik / Valid Until`, `T.C. Kimlik No / TR Identity No`. | `LABELS` in `frontSide.ts` | iOS: yes |
+| C-3 | Sex is printed as `K/F` or `E/M`; dates as `DD.MM.YYYY`. | `frontSide.ts` | iOS: yes |
+| C-4 | The Document Number has the shape letter, 2 digits, letter, 5 digits. | `DOCUMENT_NUMBER_SHAPE` | iOS: read, matches MRZ |
+| C-5 | The Card Portrait lies inside `CARD_PORTRAIT_REGION` (left third of the card). Check that the cropped portrait shows the whole face and little else. | `src/core/card/geometry.ts` | iOS: yes, crops look good |
+| C-6 | MRZ names write Ü as U (not UE), so names compare equal after folding. Check that a correct scan has no `surname` / `givenNames` Consistency Flags. | `src/core/card/identityCard.ts` | iOS: yes, no flags |
+| C-7 | iOS: Apple Vision reads Turkish on the test phone (`diacriticsUnreliable` is false). | `ios/TckkTextRecognizer.swift` | **Yes**: `diacriticsUnreliable` false on iPhone 13 |
 | C-8 | Android: ML Kit reads Ç, Ğ, İ, Ö, Ş, Ü in names correctly. | `android/.../TckkTextRecognition.kt` | — |
 
 ## Targets (from the plan)
 
 | Target | Result |
 | --- | --- |
-| Whole Card Scan (both sides) in under 10 s; MRZ read within 3 s of showing the back | — |
-| At least 95% of front-side fields read correctly over all runs | — |
+| Whole Card Scan (both sides) in under 10 s; MRZ read within 3 s of showing the back | iOS: 15.0 s for the whole scan, including turning the card over; per-side timing not measured yet |
+| At least 95% of front-side fields read correctly over all runs | iOS: 8/8 on the first run |
 | No accepted MRZ that fails a check digit (guaranteed by `findValidMrz`; confirm no wrong values) | — |
 | Works in airplane mode | — |
 

@@ -50,18 +50,25 @@ Run it **3 times per phone** and keep all reports.
 
 | # | Assumption | Answered by | Result |
 | --- | --- | --- | --- |
-| 1 | The Chip has an ICAO 9303 LDS1 application | `applications[ICAO].selectable` | — |
-| 2 | Access control method: BAC, PACE, other or none | `cardAccess` (PACE info present?), `icao.efComReadSw`, `icao.getChallengeSw` | — |
-| 3 | The key comes from the MRZ (or a CAN or PIN) | Phase 2; phase 1 only narrows it | — |
+| 1 | The Chip has an ICAO 9303 LDS1 application | `applications[ICAO].selectable` | **Yes.** `A0000002471001` selects with 9000; iOS also selected it first. |
+| 2 | Access control method: BAC, PACE, other or none | `cardAccess` (PACE info present?), `icao.efComReadSw`, `icao.getChallengeSw` | **Points to BAC.** No EF.CardAccess (6A82), so no PACE parameters are advertised; reading EF.COM is refused with 6982 (access control required); GET CHALLENGE returns 8 bytes, the BAC challenge size. Not proven until a BAC handshake succeeds (phase 2). |
+| 3 | The key comes from the MRZ (or a CAN or PIN) | Phase 2; phase 1 only narrows it | Likely the MRZ (BAC derives its key from document number, birth date and expiry). Phase 2. |
 | 4 | Which data groups exist, and their access conditions | Phase 2 (EF.COM needs access first) | — |
 | 5 | Chip Portrait encoding (JPEG / JPEG2000) | Phase 2 | — |
 | 6 | Offline Passive Authentication is possible (CSCA available) | Desk research + phase 2 (EF.SOD) | — |
 | 7 | Chip / Active Authentication support | `cardAccess` (CA info), EF.DG14/15 in phase 2 | — |
-| 8 | Extended-length APDUs, transceive limits | `session.extendedLengthSupported`, `maxTransceiveLength` (Android) | — |
+| 8 | Extended-length APDUs, transceive limits | `session.extendedLengthSupported`, `maxTransceiveLength` (Android) | iOS does not report these. Needs an Android report. |
 | 9 | Behaviour differs across card batches | Compare reports from different cards, if available | — |
-| 10 | Other applications (eSign, PKI) exist and stay out of scope | `efDirApplications`, `applications` | — |
-| 11 | iOS accepts the AIDs | iOS report `session.initialSelectedAid` | — |
-| A-MRZ-1 | The ID Number sits at MRZ line 1, positions 16–26 | Check by eye | — |
+| 10 | Other applications (eSign, PKI) exist and stay out of scope | `efDirApplications`, `applications` | No EF.DIR, and none of the other candidate AIDs select. Other applications, if any, are not discoverable this way. |
+| 11 | iOS accepts the AIDs | iOS report `session.initialSelectedAid` | **Yes.** The session opened on `A0000002471001`. |
+| A-MRZ-1 | The ID Number sits at MRZ line 1, positions 16–26 | Check by eye | **Yes**, shown by a real Card Scan: the MRZ was valid (which includes the ID Number checksum at those positions) and matched the Front Side with no Consistency Flag. |
+
+## Phase 1 results
+
+One iPhone 13 run on a real Identity Card, 2026-12-14. Still wanted: an Android run (assumption 8) and repeat runs.
+
+- The card answers as an ICAO 9303 eMRTD (passport-style LDS1 application), not as a BSI TR-03110 eID.
+- Everything points to BAC rather than PACE, but that is still an inference until phase 2.
 
 ## Phase 2: authenticated access (not started)
 
