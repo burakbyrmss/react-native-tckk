@@ -1,4 +1,6 @@
 export type TckkPluginOptions = {
+  /** iOS camera permission text shown to the user. */
+  cameraUsageDescription?: string;
   /** iOS NFC permission text shown to the user. */
   nfcUsageDescription?: string;
   /** Extra AIDs (hex) the iOS NFC session should select, e.g. ones found by the chip probe. */

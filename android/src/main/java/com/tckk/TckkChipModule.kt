@@ -5,6 +5,8 @@ import android.nfc.Tag
 import android.nfc.TagLostException
 import android.nfc.tech.IsoDep
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
@@ -23,6 +25,9 @@ class TckkChipModule(reactContext: ReactApplicationContext) :
   private val lock = Any()
   private var pendingBegin: Promise? = null
   private var isoDep: IsoDep? = null
+  private var tag: Tag? = null
+  /** Bumped by every new session, so a late tag-removed callback cannot end a newer one. */
+  private var generation = 0
 
   override fun beginSession(alertMessage: String, promise: Promise) {
     val adapter = NfcAdapter.getDefaultAdapter(reactApplicationContext)
@@ -45,6 +50,7 @@ class TckkChipModule(reactContext: ReactApplicationContext) :
         return
       }
       pendingBegin = promise
+      generation++
     }
 
     val flags = NfcAdapter.FLAG_READER_NFC_A or
@@ -66,7 +72,7 @@ class TckkChipModule(reactContext: ReactApplicationContext) :
     val dep = IsoDep.get(tag)
     if (dep == null) {
       promise.reject("NFC_UNSUPPORTED_TAG", "The card does not support ISO 14443-4.")
-      stopReaderMode()
+      releaseTag(tag)
       return
     }
     try {
@@ -74,10 +80,13 @@ class TckkChipModule(reactContext: ReactApplicationContext) :
       dep.timeout = TRANSCEIVE_TIMEOUT_MS
     } catch (e: IOException) {
       promise.reject("NFC_TAG_LOST", "The card was moved away.", e)
-      stopReaderMode()
+      releaseTag(tag)
       return
     }
-    synchronized(lock) { isoDep = dep }
+    synchronized(lock) {
+      isoDep = dep
+      this.tag = tag
+    }
 
     val historicalBytes = dep.historicalBytes ?: dep.hiLayerResponse
     promise.resolve(
@@ -122,17 +131,59 @@ class TckkChipModule(reactContext: ReactApplicationContext) :
   }
 
   private fun closeSession() {
-    val (pending, dep) = synchronized(lock) {
-      val result = pendingBegin to isoDep
+    val pending: Promise?
+    val dep: IsoDep?
+    val connectedTag: Tag?
+    synchronized(lock) {
+      pending = pendingBegin
+      dep = isoDep
+      connectedTag = tag
       pendingBegin = null
       isoDep = null
-      result
+      tag = null
     }
     pending?.reject("CANCELLED", "The NFC session was closed.")
     try {
       dep?.close()
     } catch (_: IOException) {
       // Already gone.
+    }
+    releaseTag(connectedTag)
+  }
+
+  /**
+   * Ends reader mode without handing the card to other apps. Turning reader mode off while
+   * the card still lies on the phone makes Android discover it again and dispatch it to the
+   * system NFC handler. So the card is ignored until it leaves the field, and only then is
+   * reader mode turned off.
+   */
+  private fun releaseTag(released: Tag?) {
+    val session = synchronized(lock) { generation }
+    val adapter = NfcAdapter.getDefaultAdapter(reactApplicationContext)
+    if (released == null || adapter == null) {
+      stopReaderModeIfIdle(session)
+      return
+    }
+    val ignored = try {
+      adapter.ignore(
+        released,
+        TAG_REMOVED_DEBOUNCE_MS,
+        { stopReaderModeIfIdle(session) },
+        Handler(Looper.getMainLooper())
+      )
+    } catch (_: Exception) {
+      false
+    }
+    if (!ignored) {
+      stopReaderModeIfIdle(session)
+    }
+  }
+
+  private fun stopReaderModeIfIdle(session: Int) {
+    synchronized(lock) {
+      if (generation != session || pendingBegin != null || isoDep != null) {
+        return
+      }
     }
     stopReaderMode()
   }
@@ -159,6 +210,8 @@ class TckkChipModule(reactContext: ReactApplicationContext) :
     const val NAME = NativeTckkChipSpec.NAME
     private const val TRANSCEIVE_TIMEOUT_MS = 5000
     private const val PRESENCE_CHECK_DELAY_MS = 250
+    /** How long the card must be gone before Android may dispatch it again. */
+    private const val TAG_REMOVED_DEBOUNCE_MS = 1000
   }
 }
 

@@ -12,7 +12,11 @@ export type TckkErrorCode =
   | 'NFC_SESSION_BUSY'
   | 'NFC_TIMEOUT'
   | 'NFC_TAG_LOST'
-  | 'NFC_UNSUPPORTED_TAG';
+  | 'NFC_UNSUPPORTED_TAG'
+  | 'CAMERA_PERMISSION_DENIED'
+  | 'CAMERA_UNAVAILABLE'
+  | 'CAPTURE_FAILED'
+  | 'IMAGE_UNREADABLE';
 
 const NATIVE_CODES: ReadonlySet<string> = new Set<TckkErrorCode>([
   'CANCELLED',
@@ -22,6 +26,10 @@ const NATIVE_CODES: ReadonlySet<string> = new Set<TckkErrorCode>([
   'NFC_TIMEOUT',
   'NFC_TAG_LOST',
   'NFC_UNSUPPORTED_TAG',
+  'CAMERA_PERMISSION_DENIED',
+  'CAMERA_UNAVAILABLE',
+  'CAPTURE_FAILED',
+  'IMAGE_UNREADABLE',
 ]);
 
 export class TckkError extends Error {

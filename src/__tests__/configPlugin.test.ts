@@ -13,9 +13,12 @@ describe('Expo config plugin', () => {
     );
   });
 
-  it('adds NFC usage text, AIDs and the Tag Reading entitlement', () => {
+  it('adds usage texts, AIDs and the Tag Reading entitlement', () => {
     const config = withTckk({ name: 'app' });
     expect(config.name).toBe('app');
+    expect(config.ios?.infoPlist?.NSCameraUsageDescription).toEqual(
+      expect.any(String)
+    );
     expect(config.ios?.infoPlist?.NFCReaderUsageDescription).toEqual(
       expect.any(String)
     );
@@ -36,6 +39,7 @@ describe('Expo config plugin', () => {
       },
       {
         nfcUsageDescription: 'Custom text',
+        cameraUsageDescription: 'Custom camera text',
         additionalAids: ['A0000002471001', 'D276000001020304'],
       }
     );
@@ -43,6 +47,7 @@ describe('Expo config plugin', () => {
     expect(ios.bundleIdentifier).toBe('x');
     expect(ios.infoPlist?.Other).toBe(1);
     expect(ios.infoPlist?.NFCReaderUsageDescription).toBe('Custom text');
+    expect(ios.infoPlist?.NSCameraUsageDescription).toBe('Custom camera text');
     expect(ios.infoPlist?.[SELECT_IDENTIFIERS]).toEqual([
       'D2760000850101',
       ...withTckk.DEFAULT_AIDS,
@@ -54,11 +59,19 @@ describe('Expo config plugin', () => {
     });
   });
 
-  it('keeps a usage description the app already set', () => {
+  it('keeps usage descriptions the app already set', () => {
     const config = withTckk({
-      ios: { infoPlist: { NFCReaderUsageDescription: 'Existing' } },
+      ios: {
+        infoPlist: {
+          NFCReaderUsageDescription: 'Existing',
+          NSCameraUsageDescription: 'Existing camera',
+        },
+      },
     });
     expect(config.ios?.infoPlist?.NFCReaderUsageDescription).toBe('Existing');
+    expect(config.ios?.infoPlist?.NSCameraUsageDescription).toBe(
+      'Existing camera'
+    );
   });
 
   it.each(['A00000', 'ZZ00000247100100', 'A0000002471'])(

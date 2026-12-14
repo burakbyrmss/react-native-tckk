@@ -2,7 +2,7 @@
 
 Offline React Native SDK for the Turkish electronic national identity card (T.C. Kimlik Kartı, TCKK).
 
-> **Status: early development (M2 done, M1 spike ready to run).** The API below is the only one that exists today. Nothing here is ready for production identity verification.
+> **Status: early development (M2 done; M3 Card Scan built, awaiting real-card calibration; M1 spike ready to run).** The API below is the only one that exists today. Nothing here is ready for production identity verification.
 
 ## Planned scope (V1)
 
@@ -43,9 +43,36 @@ The plugin sets up NFC on iOS (usage text, Tag Reading entitlement, application 
 
 ### Bare React Native (iOS)
 
-Add `NFCReaderUsageDescription` and `com.apple.developer.nfc.readersession.iso7816.select-identifiers` to `Info.plist`, and the NFC Tag Reading capability to your target. [plugin/withTckk.js](plugin/withTckk.js) lists the identifiers.
+Add `NSCameraUsageDescription`, `NFCReaderUsageDescription` and `com.apple.developer.nfc.readersession.iso7816.select-identifiers` to `Info.plist`, and the NFC Tag Reading capability to your target. [plugin/withTckk.js](plugin/withTckk.js) lists the identifiers.
 
 ## Usage
+
+### Card Scan
+
+A full-screen, guided scan of the Front Side and then the Back Side. Each side is captured automatically once it reads well. Text is read on the device (ML Kit on Android, Apple Vision on iOS).
+
+```tsx
+import { CardScan, clearCaptures } from 'react-native-tckk';
+
+<CardScan
+  locale="en" // or "tr" (default)
+  onComplete={({ card, images }) => {
+    card.idNumber; // from the MRZ, which passed every check digit
+    card.givenNames; // from the Front Side, with Turkish characters
+    card.consistencyFlags; // fields where the Front Side and the MRZ disagree
+    images.cardPortrait.uri; // file:// URI in the SDK's capture folder
+  }}
+  onCancel={() => {}}
+  onError={(error) => console.warn(error.code)}
+/>;
+
+await clearCaptures(); // delete every image the SDK saved, once you are done with them
+```
+
+- Checksummed fields (ID Number, Document Number, dates, sex) come from the MRZ; names come from the Front Side. A disagreement adds a Consistency Flag and never changes a value ([ADR 0005](docs/adr/0005-mrz-authoritative-front-side-for-names.md)).
+- `card.diacriticsUnreliable` is true when names may be missing Turkish characters, for example when Apple Vision cannot read Turkish on the device.
+- Change the text with `strings` and the look with `theme`. The screen is portrait-only.
+- Have your own camera? Use `readFrontSide(uri)`, `readBackSide(uri)` or `recognizeText(uri)` on a photo, or build your own screen on `CameraView`.
 
 ### Parse and validate an MRZ
 

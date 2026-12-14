@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import {
   Button,
+  Image,
+  Modal,
+  Platform,
   SafeAreaView,
   ScrollView,
   Share,
@@ -9,9 +12,12 @@ import {
   View,
 } from 'react-native';
 import {
+  CardScan,
+  clearCaptures,
   experimental_runChipProbe,
   getDeviceCapabilities,
   isTckkError,
+  type CardScanResult,
   type ChipProbeReport,
   type DeviceCapabilities,
 } from 'react-native-tckk';
@@ -22,6 +28,7 @@ export default function App() {
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.title}>react-native-tckk</Text>
         <Capabilities />
+        <CardScanDemo />
         <ChipProbe />
       </ScrollView>
     </SafeAreaView>
@@ -53,6 +60,112 @@ function Capabilities() {
           <Text>Camera available: {String(capabilities.cameraAvailable)}</Text>
         </>
       )}
+    </View>
+  );
+}
+
+/**
+ * Card Scan (M3). The result is shown on this screen only; "Share diagnostics" shares
+ * which fields were read and the Consistency Flags, never the values themselves.
+ */
+function CardScanDemo() {
+  const [scanning, setScanning] = useState(false);
+  const [startedAt, setStartedAt] = useState(0);
+  const [result, setResult] = useState<CardScanResult>();
+  const [seconds, setSeconds] = useState<number>();
+  const [error, setError] = useState<string>();
+
+  const start = () => {
+    setResult(undefined);
+    setError(undefined);
+    setStartedAt(Date.now());
+    setScanning(true);
+  };
+
+  const card = result?.card;
+  const diagnostics = card && {
+    platform: Platform.OS,
+    seconds,
+    frontSideRead: Object.fromEntries(
+      Object.entries(card.frontSide).map(([field, value]) => [
+        field,
+        typeof value === 'boolean' ? value : value !== null,
+      ])
+    ),
+    consistencyFlags: card.consistencyFlags.map((flag) => flag.field),
+    diacriticsUnreliable: card.diacriticsUnreliable,
+  };
+
+  return (
+    <View style={styles.section}>
+      <Text style={styles.heading}>Card Scan</Text>
+      <Button title="Scan identity card" onPress={start} />
+      {error && <Text>Error: {error}</Text>}
+      {card && result && (
+        <>
+          <Text>Read in {seconds?.toFixed(1)} s</Text>
+          <Text>
+            {card.givenNames} {card.surname}
+          </Text>
+          <Text>ID Number: {card.idNumber}</Text>
+          <Text>Document Number: {card.documentNumber}</Text>
+          <Text>
+            Born {card.birthDate} · Expires {card.expiryDate} · {card.sex}
+          </Text>
+          <Text>
+            Consistency Flags:{' '}
+            {card.consistencyFlags.map((f) => f.field).join(', ') || 'none'}
+          </Text>
+          <Text>
+            Diacritics unreliable: {String(card.diacriticsUnreliable)}
+          </Text>
+          <View style={styles.images}>
+            <Image
+              source={{ uri: result.images.cardPortrait.uri }}
+              style={styles.portrait}
+            />
+            <Image
+              source={{ uri: result.images.frontSide.uri }}
+              style={styles.cardImage}
+            />
+          </View>
+          <Image
+            source={{ uri: result.images.backSide.uri }}
+            style={styles.cardImage}
+          />
+          <Button
+            title="Share diagnostics (no personal data)"
+            onPress={() =>
+              Share.share({ message: JSON.stringify(diagnostics, null, 2) })
+            }
+          />
+          <Button
+            title="Clear result and images"
+            onPress={() => {
+              setResult(undefined);
+              clearCaptures().catch((e: unknown) => setError(errorCode(e)));
+            }}
+          />
+        </>
+      )}
+      <Modal
+        visible={scanning}
+        animationType="slide"
+        onRequestClose={() => setScanning(false)}
+      >
+        <CardScan
+          onComplete={(scan) => {
+            setSeconds((Date.now() - startedAt) / 1000);
+            setResult(scan);
+            setScanning(false);
+          }}
+          onCancel={() => setScanning(false)}
+          onError={(e) => {
+            setError(e.code);
+            setScanning(false);
+          }}
+        />
+      </Modal>
     </View>
   );
 }
@@ -117,4 +230,7 @@ const styles = StyleSheet.create({
   heading: { fontSize: 18, fontWeight: '600' },
   note: { color: '#555' },
   report: { fontFamily: 'monospace', fontSize: 11 },
+  images: { flexDirection: 'row', gap: 8 },
+  portrait: { width: 90, height: 120, backgroundColor: '#ddd' },
+  cardImage: { flex: 1, aspectRatio: 85.6 / 53.98, backgroundColor: '#ddd' },
 });

@@ -19,6 +19,15 @@ export function parseMrzDate(
   const currentYy = now.getUTCFullYear() % 100;
   const year = kind === 'birth' && yy > currentYy ? 1900 + yy : 2000 + yy;
 
+  return toIsoDate(year, month, day);
+}
+
+/** Formats a calendar date as ISO `YYYY-MM-DD`, or returns null if it does not exist. */
+export function toIsoDate(
+  year: number,
+  month: number,
+  day: number
+): string | null {
   const date = new Date(Date.UTC(year, month - 1, day));
   if (
     date.getUTCFullYear() !== year ||
@@ -27,5 +36,6 @@ export function parseMrzDate(
   ) {
     return null;
   }
-  return `${year}-${yymmdd.slice(2, 4)}-${yymmdd.slice(4, 6)}`;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${year}-${pad(month)}-${pad(day)}`;
 }
