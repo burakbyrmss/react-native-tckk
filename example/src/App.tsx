@@ -13,11 +13,13 @@ import {
 } from 'react-native';
 import {
   CardScan,
+  SelfieCapture,
   clearCaptures,
   experimental_runChipProbe,
   getDeviceCapabilities,
   isTckkError,
   type CardScanResult,
+  type SelfieResult,
   type ChipProbeReport,
   type DeviceCapabilities,
 } from 'react-native-tckk';
@@ -29,6 +31,7 @@ export default function App() {
         <Text style={styles.title}>react-native-tckk</Text>
         <Capabilities />
         <CardScanDemo />
+        <SelfieDemo />
         <ChipProbe />
       </ScrollView>
     </SafeAreaView>
@@ -171,6 +174,74 @@ function CardScanDemo() {
 }
 
 /**
+ * Selfie (M5). "Share diagnostics" shares the Quality Check numbers, never the photo.
+ */
+function SelfieDemo() {
+  const [capturing, setCapturing] = useState(false);
+  const [result, setResult] = useState<SelfieResult>();
+  const [error, setError] = useState<string>();
+
+  const diagnostics = result && {
+    platform: Platform.OS,
+    brightness: result.quality.brightness,
+    sharpness: result.quality.sharpness,
+    face: result.quality.face && {
+      width: result.quality.face.box.width,
+      yaw: result.quality.face.yaw,
+      pitch: result.quality.face.pitch,
+      roll: result.quality.face.roll,
+      captureQuality: result.quality.face.captureQuality,
+    },
+  };
+
+  return (
+    <View style={styles.section}>
+      <Text style={styles.heading}>Selfie</Text>
+      <Button
+        title="Take selfie"
+        onPress={() => {
+          setResult(undefined);
+          setError(undefined);
+          setCapturing(true);
+        }}
+      />
+      {error && <Text>Error: {error}</Text>}
+      {result && (
+        <>
+          <Image source={{ uri: result.image.uri }} style={styles.selfie} />
+          <Text selectable style={styles.report}>
+            {JSON.stringify(diagnostics, null, 2)}
+          </Text>
+          <Button
+            title="Share diagnostics (no photo)"
+            onPress={() =>
+              Share.share({ message: JSON.stringify(diagnostics, null, 2) })
+            }
+          />
+        </>
+      )}
+      <Modal
+        visible={capturing}
+        animationType="slide"
+        onRequestClose={() => setCapturing(false)}
+      >
+        <SelfieCapture
+          onComplete={(selfie) => {
+            setResult(selfie);
+            setCapturing(false);
+          }}
+          onCancel={() => setCapturing(false)}
+          onError={(e) => {
+            setError(e.code);
+            setCapturing(false);
+          }}
+        />
+      </Modal>
+    </View>
+  );
+}
+
+/**
  * M1 feasibility spike (docs/spikes/0001-chip-probe.md). The report holds no personal
  * data: only status words, lengths and protocol identifiers.
  */
@@ -232,5 +303,6 @@ const styles = StyleSheet.create({
   report: { fontFamily: 'monospace', fontSize: 11 },
   images: { flexDirection: 'row', gap: 8 },
   portrait: { width: 90, height: 120, backgroundColor: '#ddd' },
+  selfie: { width: 150, height: 200, backgroundColor: '#ddd' },
   cardImage: { flex: 1, aspectRatio: 85.6 / 53.98, backgroundColor: '#ddd' },
 });
