@@ -1,0 +1,3 @@
+# Turbo Modules + Codegen, with Swift behind a thin Objective-C++ shim
+
+Native modules are New-Architecture-only Turbo Modules and a Fabric component generated from TypeScript specs by Codegen. Android is Kotlin. On iOS, Codegen's generated protocols must be implemented in Objective-C++, so each `.mm` file only forwards to a Swift class that does the work. We rejected the Expo Modules API (pure Swift/Kotlin, less boilerplate) because the project requires Codegen-typed modules, and to avoid a hard dependency on `expo-modules-core` for consumers who don't use Expo. Expo apps are still supported through a config plugin (dev builds only).
