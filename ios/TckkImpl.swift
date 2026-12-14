@@ -45,6 +45,32 @@ public final class TckkImpl: NSObject {
     }
   }
 
+  @objc public func detectFaces(
+    _ uri: String,
+    resolve: @escaping (Any?) -> Void,
+    reject: @escaping (String, String) -> Void
+  ) {
+    queue.async {
+      guard let image = try? TckkCaptures.load(uri), let cgImage = image.cgImage else {
+        reject("IMAGE_UNREADABLE", "Could not read the image.")
+        return
+      }
+      do {
+        let detection = try TckkFaceDetector.detect(
+          VNImageRequestHandler(cgImage: cgImage, orientation: .up)
+        )
+        resolve([
+          "width": cgImage.width,
+          "height": cgImage.height,
+          "faces": detection.faces,
+          "primaryLuma": detection.largest.map { TckkFaceDetector.lumaGrid(cgImage, box: $0) } ?? [],
+        ])
+      } catch {
+        reject("NATIVE_FAILURE", "Face detection failed.")
+      }
+    }
+  }
+
   @objc public func cropImage(
     _ uri: String,
     x: Double,

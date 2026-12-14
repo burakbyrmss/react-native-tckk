@@ -1,6 +1,11 @@
 import type { Rect } from '../core/card/geometry';
 import { TckkError } from '../core/errors';
-import type { CameraPermission, CapturedImage, RecognizedText } from './types';
+import type {
+  CameraPermission,
+  CapturedImage,
+  FaceDetection,
+  RecognizedText,
+} from './types';
 
 const unsupported = () =>
   new TckkError(
@@ -9,6 +14,10 @@ const unsupported = () =>
   );
 
 export async function recognizeText(_uri: string): Promise<RecognizedText> {
+  throw unsupported();
+}
+
+export async function detectFaces(_uri: string): Promise<FaceDetection> {
   throw unsupported();
 }
 

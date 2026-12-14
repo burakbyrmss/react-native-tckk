@@ -29,8 +29,7 @@ class TckkCameraViewManager :
 
   override fun setFacing(view: TckkCameraView, value: String?) = view.setFacing(value)
 
-  override fun setTextRecognition(view: TckkCameraView, value: Boolean) =
-    view.setTextRecognition(value)
+  override fun setAnalyzer(view: TckkCameraView, value: String?) = view.setAnalyzer(value)
 
   override fun setTorch(view: TckkCameraView, value: Boolean) = view.setTorch(value)
 
@@ -38,7 +37,7 @@ class TckkCameraViewManager :
 
   override fun getExportedCustomDirectEventTypeConstants(): Map<String, Any> =
     (super.getExportedCustomDirectEventTypeConstants() ?: emptyMap()) +
-      listOf("topTextRecognized", "topCaptured", "topCameraError").associateWith { name ->
+      listOf("topTextRecognized", "topFacesDetected", "topCaptured", "topCameraError").associateWith { name ->
         mapOf("registrationName" to "on" + name.removePrefix("top"))
       }
 

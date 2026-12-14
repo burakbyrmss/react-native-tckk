@@ -23,6 +23,25 @@ export type TextRecognizedEvent = Readonly<{
   turkishSupported: boolean;
 }>;
 
+export type FacesDetectedEvent = Readonly<{
+  /** Size of the upright camera frame. */
+  imageWidth: CodegenTypes.Int32;
+  imageHeight: CodegenTypes.Int32;
+  /** Boxes normalized to the upright frame; angles in degrees; captureQuality -1 when absent. */
+  faces: {
+    x: CodegenTypes.Double;
+    y: CodegenTypes.Double;
+    width: CodegenTypes.Double;
+    height: CodegenTypes.Double;
+    yaw: CodegenTypes.Double;
+    pitch: CodegenTypes.Double;
+    roll: CodegenTypes.Double;
+    captureQuality: CodegenTypes.Double;
+  }[];
+  /** 64 x 64 luma grid (0-255, row by row) of the largest face; empty without a face. */
+  primaryLuma: CodegenTypes.Int32[];
+}>;
+
 export type CapturedEvent = Readonly<{
   /** `file://` URI of an upright JPEG in the SDK's capture folder. */
   uri: string;
@@ -39,10 +58,11 @@ export interface NativeProps extends ViewProps {
   /** Runs the camera while true. */
   active?: CodegenTypes.WithDefault<boolean, true>;
   facing?: CodegenTypes.WithDefault<'back' | 'front', 'back'>;
-  /** Reads text from live frames and sends `onTextRecognized`. */
-  textRecognition?: CodegenTypes.WithDefault<boolean, false>;
+  /** What to look for in live frames: text (`onTextRecognized`) or faces (`onFacesDetected`). */
+  analyzer?: CodegenTypes.WithDefault<'none' | 'text' | 'faces', 'none'>;
   torch?: CodegenTypes.WithDefault<boolean, false>;
   onTextRecognized?: CodegenTypes.DirectEventHandler<TextRecognizedEvent>;
+  onFacesDetected?: CodegenTypes.DirectEventHandler<FacesDetectedEvent>;
   onCaptured?: CodegenTypes.DirectEventHandler<CapturedEvent>;
   onCameraError?: CodegenTypes.DirectEventHandler<CameraErrorEvent>;
 }

@@ -38,6 +38,17 @@
                 }];
 }
 
+- (void)detectFaces:(NSString *)uri
+            resolve:(RCTPromiseResolveBlock)resolve
+             reject:(RCTPromiseRejectBlock)reject
+{
+  [_impl detectFaces:uri
+             resolve:resolve
+              reject:^(NSString *code, NSString *message) {
+                reject(code, message, nil);
+              }];
+}
+
 - (void)cropImage:(NSString *)uri
              rect:(JS::NativeTckk::NativeRect &)rect
           resolve:(RCTPromiseResolveBlock)resolve

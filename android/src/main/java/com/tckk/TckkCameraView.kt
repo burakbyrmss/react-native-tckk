@@ -43,7 +43,7 @@ class TckkCameraView(private val reactContext: ThemedReactContext) : FrameLayout
 
   private var active = true
   private var facing = "back"
-  private var textRecognition = false
+  private var analyzer = "none"
   private var torch = false
 
   private var cameraProvider: ProcessCameraProvider? = null
@@ -70,8 +70,8 @@ class TckkCameraView(private val reactContext: ThemedReactContext) : FrameLayout
     }
   }
 
-  fun setTextRecognition(value: Boolean) {
-    textRecognition = value
+  fun setAnalyzer(value: String?) {
+    analyzer = value ?: "none"
   }
 
   fun setTorch(value: Boolean) {
@@ -193,7 +193,8 @@ class TckkCameraView(private val reactContext: ThemedReactContext) : FrameLayout
   private fun analyze(proxy: ImageProxy) {
     val image = proxy.image
     val now = SystemClock.elapsedRealtime()
-    if (!textRecognition || image == null || now - lastAnalysisAt < MIN_ANALYSIS_INTERVAL_MS) {
+    val mode = analyzer
+    if (mode == "none" || image == null || now - lastAnalysisAt < MIN_ANALYSIS_INTERVAL_MS) {
       proxy.close()
       return
     }
@@ -202,6 +203,10 @@ class TckkCameraView(private val reactContext: ThemedReactContext) : FrameLayout
     val upright = rotation % 180 == 0
     val width = if (upright) proxy.width else proxy.height
     val height = if (upright) proxy.height else proxy.width
+    if (mode == "faces") {
+      detectFaces(proxy, image, rotation, width, height)
+      return
+    }
     TckkTextRecognition.recognizer.process(InputImage.fromMediaImage(image, rotation))
       .addOnSuccessListener { text ->
         emit(
@@ -211,6 +216,32 @@ class TckkCameraView(private val reactContext: ThemedReactContext) : FrameLayout
             putInt("imageHeight", height)
             putArray("lines", TckkTextRecognition.linesOf(text, width, height))
             putBoolean("turkishSupported", TckkTextRecognition.TURKISH_SUPPORTED)
+          }
+        )
+      }
+      .addOnCompleteListener { proxy.close() }
+  }
+
+  private fun detectFaces(
+    proxy: ImageProxy,
+    image: android.media.Image,
+    rotation: Int,
+    width: Int,
+    height: Int
+  ) {
+    TckkFaceDetection.liveDetector.process(InputImage.fromMediaImage(image, rotation))
+      .addOnSuccessListener { faces ->
+        // The frame is still open here, so its luma plane can be sampled.
+        val luma = TckkFaceDetection.largest(faces)?.let {
+          TckkFaceDetection.lumaGrid(image, rotation, it.boundingBox)
+        }
+        emit(
+          "topFacesDetected",
+          Arguments.createMap().apply {
+            putInt("imageWidth", width)
+            putInt("imageHeight", height)
+            putArray("faces", TckkFaceDetection.facesOf(faces, width, height))
+            putArray("primaryLuma", TckkFaceDetection.lumaArray(luma))
           }
         )
       }

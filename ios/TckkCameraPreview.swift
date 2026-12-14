@@ -11,6 +11,7 @@ import Vision
 @objc(TckkCameraPreview)
 public final class TckkCameraPreview: UIView {
   @objc public var onTextRecognized: (([String: Any]) -> Void)?
+  @objc public var onFacesDetected: (([String: Any]) -> Void)?
   @objc public var onCaptured: (([String: Any]) -> Void)?
   @objc public var onCameraError: ((String, String) -> Void)?
 
@@ -20,8 +21,9 @@ public final class TckkCameraPreview: UIView {
   @objc public var facingFront = false {
     didSet { if oldValue != facingFront { reconfigure() } }
   }
-  @objc public var textRecognition = false {
-    didSet { frameReader.setEnabled(textRecognition) }
+  /// `none`, `text` or `faces`.
+  @objc public var analyzer = "none" {
+    didSet { frameReader.setMode(analyzer) }
   }
   @objc public var torch = false {
     didSet { if oldValue != torch { sessionQueue.async { self.applyTorch() } } }
@@ -48,7 +50,8 @@ public final class TckkCameraPreview: UIView {
     previewLayer.session = session
     previewLayer.videoGravity = .resizeAspectFill
     backgroundColor = .black
-    frameReader.onEvent = { [weak self] event in self?.onTextRecognized?(event) }
+    frameReader.onText = { [weak self] event in self?.onTextRecognized?(event) }
+    frameReader.onFaces = { [weak self] event in self?.onFacesDetected?(event) }
   }
 
   required init?(coder: NSCoder) {
@@ -176,20 +179,21 @@ public final class TckkCameraPreview: UIView {
 
 // MARK: Live text recognition
 
-/// Reads text from live frames. Kept out of the public Swift interface so the Objective-C++
-/// shim does not need AVFoundation's delegate protocols.
+/// Reads text or finds faces in live frames. Kept out of the public Swift interface so the
+/// Objective-C++ shim does not need AVFoundation's delegate protocols.
 private final class FrameTextReader: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
   private static let minInterval: CFTimeInterval = 0.15
 
   let queue = DispatchQueue(label: "tckk.camera.frames")
   /// Called on the main queue. Set once, before the session starts.
-  var onEvent: (([String: Any]) -> Void)?
+  var onText: (([String: Any]) -> Void)?
+  var onFaces: (([String: Any]) -> Void)?
   // Only touched on `queue`.
-  private var enabled = false
+  private var mode = "none"
   private var lastReadAt: CFTimeInterval = 0
 
-  func setEnabled(_ value: Bool) {
-    queue.async { self.enabled = value }
+  func setMode(_ value: String) {
+    queue.async { self.mode = value }
   }
 
   func captureOutput(
@@ -198,8 +202,9 @@ private final class FrameTextReader: NSObject, AVCaptureVideoDataOutputSampleBuf
     from connection: AVCaptureConnection
   ) {
     let now = CACurrentMediaTime()
+    let mode = self.mode
     guard
-      enabled,
+      mode != "none",
       now - lastReadAt >= Self.minInterval,
       let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer)
     else { return }
@@ -207,6 +212,18 @@ private final class FrameTextReader: NSObject, AVCaptureVideoDataOutputSampleBuf
 
     // The connection delivers portrait frames, so the buffer is already upright.
     let handler = VNImageRequestHandler(cvPixelBuffer: pixelBuffer, orientation: .up)
+    if mode == "faces" {
+      guard let detection = try? TckkFaceDetector.detect(handler) else { return }
+      let luma = detection.largest.map { TckkFaceDetector.lumaGrid(pixelBuffer, box: $0) } ?? []
+      let event: [String: Any] = [
+        "imageWidth": CVPixelBufferGetWidth(pixelBuffer),
+        "imageHeight": CVPixelBufferGetHeight(pixelBuffer),
+        "faces": detection.faces,
+        "primaryLuma": luma,
+      ]
+      DispatchQueue.main.async { self.onFaces?(event) }
+      return
+    }
     guard let lines = try? TckkTextRecognizer.recognize(handler) else { return }
     let event: [String: Any] = [
       "imageWidth": CVPixelBufferGetWidth(pixelBuffer),
@@ -214,7 +231,7 @@ private final class FrameTextReader: NSObject, AVCaptureVideoDataOutputSampleBuf
       "lines": lines,
       "turkishSupported": TckkTextRecognizer.turkishSupported,
     ]
-    DispatchQueue.main.async { self.onEvent?(event) }
+    DispatchQueue.main.async { self.onText?(event) }
   }
 }
 

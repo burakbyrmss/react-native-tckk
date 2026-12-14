@@ -3,9 +3,11 @@ import { fromNativeError } from '../core/errors';
 import NativeTckk from '../specs/NativeTckk';
 import {
   toCameraPermission,
+  toFaceDetection,
   toRecognizedText,
   type CameraPermission,
   type CapturedImage,
+  type FaceDetection,
   type RecognizedText,
 } from './types';
 
@@ -21,6 +23,21 @@ export async function recognizeText(uri: string): Promise<RecognizedText> {
     );
   } catch (error) {
     throw fromNativeError(error, 'Could not read text from the image.');
+  }
+}
+
+/** Finds faces in an image file, on device. */
+export async function detectFaces(uri: string): Promise<FaceDetection> {
+  try {
+    const result = await NativeTckk.detectFaces(uri);
+    return toFaceDetection(
+      result.width,
+      result.height,
+      result.faces,
+      result.primaryLuma
+    );
+  } catch (error) {
+    throw fromNativeError(error, 'Could not detect faces in the image.');
   }
 }
 

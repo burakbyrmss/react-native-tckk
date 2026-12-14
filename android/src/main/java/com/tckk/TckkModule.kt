@@ -63,6 +63,29 @@ class TckkModule(reactContext: ReactApplicationContext) :
     }
   }
 
+  override fun detectFaces(uri: String, promise: Promise) {
+    executor.execute {
+      val bitmap = try {
+        TckkCaptures.decodeUpright(TckkCaptures.fileOf(uri))
+      } catch (e: Exception) {
+        promise.reject("IMAGE_UNREADABLE", "Could not read the image.", e)
+        return@execute
+      }
+      TckkFaceDetection.stillDetector.process(InputImage.fromBitmap(bitmap, 0))
+        .addOnSuccessListener { faces ->
+          executor.execute {
+            val luma = TckkFaceDetection.largest(faces)?.let {
+              TckkFaceDetection.lumaGrid(bitmap, it.boundingBox)
+            }
+            promise.resolve(TckkFaceDetection.result(faces, bitmap.width, bitmap.height, luma))
+          }
+        }
+        .addOnFailureListener { e ->
+          promise.reject("NATIVE_FAILURE", "Face detection failed.", e)
+        }
+    }
+  }
+
   override fun cropImage(uri: String, rect: ReadableMap, promise: Promise) {
     executor.execute {
       try {
