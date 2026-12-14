@@ -34,6 +34,14 @@ jobs:
       - name: Run unit tests
         run: yarn test --ci --coverage
 
+      - name: Check the API reference is up to date
+        run: |
+          yarn docs
+          git diff --exit-code -- docs/api || {
+            echo "docs/api is out of date: run 'yarn docs' and commit the result."
+            exit 1
+          }
+
 
   build-library:
     runs-on: ubuntu-latest
@@ -47,6 +55,41 @@ jobs:
 
       - name: Build package
         run: yarn prepare
+
+  package:
+    # The package as npm would publish it, installed into a new React Native app.
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Install JDK
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Cache Gradle
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/wrapper
+            ~/.gradle/caches
+          key: ${{ runner.os }}-gradle-consumer-${{ hashFiles('yarn.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
+      - name: Build package
+        run: yarn prepare
+
+      - name: Install into a new React Native app and build it for Android
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx6g"
+        run: yarn verify-package "$RUNNER_TEMP/consumer"
 
   build-android:
     runs-on: ubuntu-latest
