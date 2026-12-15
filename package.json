@@ -1,6 +1,6 @@
 {
   "name": "react-native-tckk",
-  "version": "0.1.0",
+  "version": "0.1.0-beta.0",
   "description": "Offline React Native SDK for the Turkish electronic national identity card (TCKK): card scan, MRZ, selfie quality checks, and chip reading.",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",
