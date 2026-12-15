@@ -11,8 +11,13 @@ export type SelfieStrings = {
   openSettings: string;
 };
 
+/** Languages `SelfieCapture` ships texts for. */
 export type SelfieLocale = 'tr' | 'en';
 
+/**
+ * `SelfieCapture` texts in Turkish and English, including one hint per Quality Check issue.
+ * Override any of them with the `strings` prop.
+ */
 export const SELFIE_STRINGS: Record<SelfieLocale, SelfieStrings> = {
   tr: {
     issues: {

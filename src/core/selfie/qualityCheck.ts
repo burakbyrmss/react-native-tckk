@@ -13,6 +13,7 @@ export type DetectedFace = {
   captureQuality: number | null;
 };
 
+/** The input of `checkSelfieQuality`: the faces in the judged region. */
 export type DetectedFaces = {
   faces: DetectedFace[];
   /** 64 x 64 luma grid of the largest face, or null when there is no face. */
@@ -32,6 +33,7 @@ export type QualityIssue =
   | 'blurry'
   | 'lowCaptureQuality';
 
+/** Limits of the Selfie Quality Check. See `DEFAULT_SELFIE_THRESHOLDS`. */
 export type SelfieQualityThresholds = {
   /** Largest allowed yaw, pitch or roll, in degrees. */
   maxHeadAngle: number;
@@ -59,6 +61,7 @@ export const DEFAULT_SELFIE_THRESHOLDS: SelfieQualityThresholds = {
   minCaptureQuality: null,
 };
 
+/** The result of the Selfie Quality Check. */
 export type SelfieQuality = {
   passed: boolean;
   /** Every failed criterion, most important first. Empty when passed. */

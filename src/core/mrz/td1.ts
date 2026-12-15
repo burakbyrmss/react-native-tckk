@@ -2,6 +2,7 @@ import { TckkError } from '../errors';
 import { isCheckDigitValid } from './checkDigit';
 import { parseMrzDate } from './dates';
 
+/** The holder's sex, from the MRZ's `F`, `M` or `<`. */
 export type Sex = 'female' | 'male' | 'unspecified';
 
 /** A TD1 (3 x 30) MRZ split into its ICAO 9303 fields. Filler `<` is removed from values. */

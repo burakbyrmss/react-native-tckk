@@ -37,6 +37,7 @@ import {
 } from './strings';
 import { DEFAULT_CARD_SCAN_THEME, type CardScanTheme } from './theme';
 
+/** The photos `CardScan` keeps. All are upright JPEGs. */
 export type CardScanImages = {
   /** The Front Side, cropped to the guide frame. */
   frontSide: CapturedImage;
@@ -46,14 +47,18 @@ export type CardScanImages = {
   cardPortrait: CapturedImage;
 };
 
+/** What `CardScan` returns when both sides were read. */
 export type CardScanResult = {
   card: IdentityCard;
   /** Files in the SDK's capture folder: delete them with `clearCaptures()` when done. */
   images: CardScanImages;
 };
 
+/** Props of `CardScan`. */
 export type CardScanProps = {
+  /** Both sides were read and combined. */
   onComplete: (result: CardScanResult) => void;
+  /** The user tapped Cancel. */
   onCancel: () => void;
   /** The camera cannot be used. Permission refusals are shown on screen instead. */
   onError?: (error: TckkError) => void;

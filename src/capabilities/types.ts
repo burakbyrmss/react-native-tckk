@@ -1,3 +1,4 @@
+/** The result of `getDeviceCapabilities()`. */
 export type DeviceCapabilities = {
   /** The device has NFC hardware that can read an Identity Card's Chip. */
   nfcSupported: boolean;

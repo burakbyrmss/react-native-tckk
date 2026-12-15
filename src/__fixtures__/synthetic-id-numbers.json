@@ -1,4 +1,0 @@
-{
-  "description": "Checksum-valid ID Numbers that fixtures and tests may contain. Each must be synthetic, never copied from a real Identity Card. The fixture policy test fails on any other checksum-valid ID Number in test files.",
-  "allowed": ["10000000146"]
-}

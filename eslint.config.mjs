@@ -29,6 +29,12 @@ export default defineConfig([
     rules: { 'no-bitwise': 'off' },
   },
   {
+    // The SDK never logs: anything it would log could be identity data.
+    files: ['src/**'],
+    ignores: ['src/**/__tests__/**'],
+    rules: { 'no-console': 'error' },
+  },
+  {
     ignores: [
       'node_modules/',
       'lib/',

@@ -1,0 +1,5 @@
+{
+  "description": "Identity values the repository may contain. Each must be synthetic, never copied from a real Identity Card. The data policy test (src/__tests__/dataPolicy.test.ts) fails on any other checksum-valid ID Number, Document Number-shaped value or Identity Card MRZ anywhere in the repository.",
+  "idNumbers": ["10000000146"],
+  "documentNumbers": ["Z00T00001", "Z00T00002"]
+}

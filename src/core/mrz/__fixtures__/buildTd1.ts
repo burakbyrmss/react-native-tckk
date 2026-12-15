@@ -18,7 +18,7 @@ export type Td1Input = {
   givenNames?: string[];
 };
 
-/** The only checksum-valid ID Number fixtures may use (see synthetic-id-numbers.json). */
+/** The only checksum-valid ID Number fixtures may use (see synthetic-identity-values.json). */
 export const SYNTHETIC_ID_NUMBER = '10000000146';
 
 export const SYNTHETIC_CARD: Required<Td1Input> = {

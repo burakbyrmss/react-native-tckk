@@ -32,6 +32,10 @@ const NATIVE_CODES: ReadonlySet<string> = new Set<TckkErrorCode>([
   'IMAGE_UNREADABLE',
 ]);
 
+/**
+ * Every error the SDK throws or reports. Switch on `code`; `message` is for developers and
+ * never contains identity data.
+ */
 export class TckkError extends Error {
   readonly code: TckkErrorCode;
 
@@ -42,6 +46,7 @@ export class TckkError extends Error {
   }
 }
 
+/** True when `value` is an error from this SDK. */
 export function isTckkError(value: unknown): value is TckkError {
   return value instanceof TckkError;
 }

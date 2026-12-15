@@ -12,8 +12,10 @@ export type CardScanStrings = {
   openSettings: string;
 };
 
+/** Languages `CardScan` ships texts for. */
 export type CardScanLocale = 'tr' | 'en';
 
+/** `CardScan` texts in Turkish and English. Override any of them with the `strings` prop. */
 export const CARD_SCAN_STRINGS: Record<CardScanLocale, CardScanStrings> = {
   tr: {
     frontStep: 'Adım 1/2 · Ön yüz',

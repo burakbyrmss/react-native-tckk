@@ -56,6 +56,7 @@ export function toFaceDetection(
   };
 }
 
+/** The camera permission. `undetermined` means the user has not been asked yet. */
 export type CameraPermission = 'granted' | 'denied' | 'undetermined';
 
 type NativeLine = {

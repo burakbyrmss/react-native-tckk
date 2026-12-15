@@ -31,6 +31,7 @@ export type IdentityCardMrz = {
   valid: boolean;
 };
 
+/** Options for `parseMrz`. */
 export type ParseMrzOptions = {
   /** Reference date used to pick the century of the birth date. Defaults to now. */
   now?: Date;
