@@ -22,8 +22,10 @@ See [GLOSSARY.md](GLOSSARY.md) for the domain language and [docs/adr](docs/adr) 
 ## Installation
 
 ```sh
-npm install react-native-tckk
+npm install react-native-tckk@beta
 ```
+
+Only a beta is published so far, so install it with the `beta` tag.
 
 ### Expo
 

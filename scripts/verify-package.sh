@@ -7,6 +7,9 @@
 #   5. builds that app for Android, which runs Codegen and compiles the Kotlin.
 #
 # Usage: scripts/verify-package.sh [work-dir] [--skip-android]
+#
+# Set PACKAGE_SPEC to check a published version instead of the working tree, e.g.
+#   PACKAGE_SPEC=react-native-tckk@beta scripts/verify-package.sh
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -17,7 +20,7 @@ mkdir -p "$WORK"
 
 echo "::group::Pack"
 cd "$ROOT"
-TARBALL="$WORK/$(npm pack --ignore-scripts --json --pack-destination "$WORK" | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8'))[0].filename")"
+TARBALL="$WORK/$(npm pack ${PACKAGE_SPEC:+"$PACKAGE_SPEC"} --ignore-scripts --json --pack-destination "$WORK" | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8'))[0].filename")"
 CONTENTS=$(tar --force-local -tzf "$TARBALL" 2>/dev/null || tar -tzf "$TARBALL")
 for required in package/lib/module/index.js package/lib/typescript/src/index.d.ts \
   package/android/build.gradle package/Tckk.podspec package/app.plugin.js \
@@ -37,7 +40,7 @@ rm -rf ConsumerApp
 npx --yes @react-native-community/cli@latest init ConsumerApp \
   --version "$RN_VERSION" --pm npm --skip-git-init --install-pods false
 cd ConsumerApp
-npm install --no-audit --no-fund "$TARBALL"
+npm install --no-audit --no-fund "${PACKAGE_SPEC:-$TARBALL}"
 echo "::endgroup::"
 
 echo "::group::Type-check and bundle code that uses the public API"
@@ -121,4 +124,4 @@ if [[ "$SKIP_ANDROID" != "--skip-android" ]]; then
   echo "::endgroup::"
 fi
 
-echo "The packed package works in a new React Native $RN_VERSION app."
+echo "${PACKAGE_SPEC:-The packed package} works in a new React Native $RN_VERSION app."
